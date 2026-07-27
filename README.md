@@ -47,8 +47,3 @@ Os tipos em `src/api/types.ts` são mantidos **manualmente** em espelho aos DTOs
 backend C#. Não há geração automática de tipos a partir do OpenAPI neste projeto — se um DTO
 mudar no backend (novo campo, campo removido, enum novo), replique a mudança aqui também.
 
-## Próximos passos sugeridos
-
-- Paginação nas listagens de Pessoas/Transações
-- Filtros no Dashboard (por período, por pessoa)
-- Tela de registro de usuário (hoje só existe o endpoint no backend)
