@@ -31,6 +31,8 @@ src/
     ├── Login.tsx
     ├── Dashboard.tsx     # gráficos: saldo geral, por pessoa, por tipo, evolução mensal
     ├── People.tsx        # CRUD de pessoas
+    ├── Totals.tsx        # Consolida os totais
+    ├── Register.tsx      # CRUD de usuários
     └── Transactions.tsx  # CRUD de transações
 ```
 
