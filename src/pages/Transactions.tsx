@@ -87,12 +87,19 @@ export function Transactions() {
     e.preventDefault();
     setError(null);
 
+    const selectedPeople = people.find((p) => p.id === Number(form.peopleId));
+
+    if (!selectedPeople) {
+      setError('Pessoa inválida.');
+      return;
+    }
+
     const dto: UpsertTransactionDto = {
       description: form.description,
       amount: Number(form.amount),
       date: form.date,
       type: form.type,
-      people: { id: Number(form.peopleId) },
+      people: selectedPeople,
     };
 
     try {
