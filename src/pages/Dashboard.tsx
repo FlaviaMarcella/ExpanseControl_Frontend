@@ -13,8 +13,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { transactionApi } from '../api/services';
-import type { TransactionDto } from '../api/types';
+import { peopleApi, transactionApi } from '../api/services';
+import type { PeopleDto, TransactionDto } from '../api/types';
 
 const CURRENCY = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const COLOR_INCOME = '#2f6f52';
@@ -22,22 +22,49 @@ const COLOR_EXPENSE = '#9c4a35';
 
 export function Dashboard() {
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const [people, setPeople] = useState<PeopleDto[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Filtros: período (data inicial/final) e pessoa. Tudo aplicado no
+  // navegador em cima da lista já carregada — a API não tem endpoint
+  // de filtro ainda (ver "Próximos passos" do README).
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [peopleId, setPeopleId] = useState('');
+
   useEffect(() => {
-    transactionApi
-      .getAll()
-      .then(setTransactions)
+    Promise.all([transactionApi.getAll(), peopleApi.getAll()])
+      .then(([t, p]) => {
+        setTransactions(t);
+        setPeople(p);
+      })
       .finally(() => setLoading(false));
   }, []);
 
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter((t) => {
+      if (dateFrom && t.date < dateFrom) return false;
+      if (dateTo && t.date > dateTo) return false;
+      if (peopleId && String(t.people.id) !== peopleId) return false;
+      return true;
+    });
+  }, [transactions, dateFrom, dateTo, peopleId]);
+
+  function clearFilters() {
+    setDateFrom('');
+    setDateTo('');
+    setPeopleId('');
+  }
+
+  const hasActiveFilters = dateFrom !== '' || dateTo !== '' || peopleId !== '';
+
   // useMemo evita recalcular esses agregados a cada renderização —
-  // só refaz a conta quando `transactions` de fato muda.
+  // só refaz a conta quando a lista filtrada de fato muda.
   const totals = useMemo(() => {
-    const income = transactions.filter((t) => t.type === 'Receive').reduce((sum, t) => sum + t.amount, 0);
-    const expense = transactions.filter((t) => t.type === 'Expense').reduce((sum, t) => sum + t.amount, 0);
+    const income = filteredTransactions.filter((t) => t.type === 'Receive').reduce((sum, t) => sum + t.amount, 0);
+    const expense = filteredTransactions.filter((t) => t.type === 'Expense').reduce((sum, t) => sum + t.amount, 0);
     return { income, expense, balance: income - expense };
-  }, [transactions]);
+  }, [filteredTransactions]);
 
   const byType = useMemo(
     () => [
@@ -49,7 +76,7 @@ export function Dashboard() {
 
   const byPerson = useMemo(() => {
     const map = new Map<string, { name: string; income: number; expense: number }>();
-    for (const t of transactions) {
+    for (const t of filteredTransactions) {
       const key = `${t.people.name} ${t.people.lastName}`;
       const entry = map.get(key) ?? { name: key, income: 0, expense: 0 };
       if (t.type === 'Receive') entry.income += t.amount;
@@ -57,11 +84,11 @@ export function Dashboard() {
       map.set(key, entry);
     }
     return Array.from(map.values());
-  }, [transactions]);
+  }, [filteredTransactions]);
 
   const byMonth = useMemo(() => {
     const map = new Map<string, { month: string; income: number; expense: number }>();
-    for (const t of transactions) {
+    for (const t of filteredTransactions) {
       const d = new Date(t.date);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const entry = map.get(key) ?? { month: key, income: 0, expense: 0 };
@@ -70,13 +97,42 @@ export function Dashboard() {
       map.set(key, entry);
     }
     return Array.from(map.values()).sort((a, b) => a.month.localeCompare(b.month));
-  }, [transactions]);
+  }, [filteredTransactions]);
 
   if (loading) return <p>Carregando dashboard...</p>;
 
   return (
     <div>
       <h2 style={{ fontSize: '1.4rem', marginBottom: 24 }}>Dashboard</h2>
+
+      <div className="card">
+        <div className="filters-row">
+          <div className="form-field">
+            <label>De</label>
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          </div>
+          <div className="form-field">
+            <label>Até</label>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+          </div>
+          <div className="form-field">
+            <label>Pessoa</label>
+            <select value={peopleId} onChange={(e) => setPeopleId(e.target.value)}>
+              <option value="">Todas</option>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} {p.lastName}
+                </option>
+              ))}
+            </select>
+          </div>
+          {hasActiveFilters && (
+            <button type="button" className="btn secondary" onClick={clearFilters}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
+      </div>
 
       <div className="totals-row">
         <div className="card">

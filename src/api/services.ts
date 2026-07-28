@@ -4,6 +4,7 @@ import type {
   LoginResponse,
   PeopleDto,
   RegisterUserDto,
+  TotalsResponseDto,
   TransactionDto,
   UpsertPeopleDto,
   UpsertTransactionDto,
@@ -13,7 +14,13 @@ import type {
 // ----- Auth -----
 export const authApi = {
   login: (dto: LoginDto) => api.post<LoginResponse>('/auth/login', dto).then((r) => r.data),
-  register: (dto: RegisterUserDto) => api.post<UserDto>('/auth/register', dto).then((r) => r.data),
+};
+
+// ----- Users (gestão interna, requer estar logado) -----
+export const usersApi = {
+  getAll: () => api.get<UserDto[]>('/auth/users').then((r) => r.data),
+  create: (dto: RegisterUserDto) => api.post<UserDto>('/auth/register', dto).then((r) => r.data),
+  remove: (id: number) => api.delete(`/auth/users/${id}`),
 };
 
 // ----- People -----
@@ -35,4 +42,6 @@ export const transactionApi = {
   update: (id: number, dto: UpsertTransactionDto) =>
     api.put<TransactionDto>(`/transaction/${id}`, dto).then((r) => r.data),
   remove: (id: number) => api.delete(`/transaction/${id}`),
+  /** Consulta de totais: totais por pessoa + total geral (GET /api/transaction/totals) */
+  getTotals: () => api.get<TotalsResponseDto>('/transaction/totals').then((r) => r.data),
 };

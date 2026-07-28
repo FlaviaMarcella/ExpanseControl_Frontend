@@ -6,6 +6,8 @@ import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { People } from './pages/People';
 import { Transactions } from './pages/Transactions';
+import { Totals } from './pages/Totals';
+import { Users } from './pages/Users';
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/people" element={<People />} />
               <Route path="/transactions" element={<Transactions />} />
+              <Route path="/totals" element={<Totals />} />
+              <Route path="/users" element={<Users />} />
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>

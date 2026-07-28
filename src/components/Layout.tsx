@@ -5,6 +5,8 @@ const links = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/people', label: 'Pessoas' },
   { to: '/transactions', label: 'Transações' },
+  { to: '/totals', label: 'Totais' },
+  { to: '/users', label: 'Usuários' },
 ];
 
 /**

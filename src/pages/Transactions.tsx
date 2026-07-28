@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { peopleApi, transactionApi } from '../api/services';
 import {
   TRANSACTION_TYPE_LABELS,
@@ -7,6 +7,9 @@ import {
   type TypeTransaction,
   type UpsertTransactionDto,
 } from '../api/types';
+import { Pagination } from '../components/Pagination';
+
+const PAGE_SIZE = 8;
 
 interface FormState {
   description: string;
@@ -32,6 +35,18 @@ export function Transactions() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [showForm, setShowForm] = useState(false);
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(transactions.length / PAGE_SIZE));
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [totalPages, page]);
+
+  const paginatedTransactions = useMemo(
+    () => transactions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [transactions, page]
+  );
 
   async function loadAll() {
     setLoading(true);
@@ -72,19 +87,12 @@ export function Transactions() {
     e.preventDefault();
     setError(null);
 
-    const selectedPeople = people.find((p) => p.id === Number(form.peopleId));
-
-    if (!selectedPeople) {
-      setError('Pessoa inválida.');
-      return;
-    }
-
     const dto: UpsertTransactionDto = {
       description: form.description,
       amount: Number(form.amount),
       date: form.date,
       type: form.type,
-      people: selectedPeople,
+      people: { id: Number(form.peopleId) },
     };
 
     try {
@@ -201,7 +209,7 @@ export function Transactions() {
               </tr>
             </thead>
             <tbody>
-              {transactions.map((t) => (
+              {paginatedTransactions.map((t) => (
                 <tr key={t.id}>
                   <td>{new Date(t.date).toLocaleDateString('pt-BR')}</td>
                   <td>{t.description}</td>
@@ -229,6 +237,15 @@ export function Transactions() {
               )}
             </tbody>
           </table>
+        )}
+        {!loading && (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={transactions.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </div>

@@ -64,16 +64,7 @@ export interface UpsertTransactionDto {
   amount: number;
   date: string;
   type: TypeTransaction;
-  people: {
-    id: number;
-    name: string;
-    lastName: string;
-    dateOfBirth: string;
-    age: number;
-    relationship: Relationship;
-    email: string;
-    phone: string;
-  }
+  people: { id: number };
 }
 
 /** Espelha ExpenseControl.Api.Dto.UserDto (resposta da API — nunca contém senha) */
@@ -98,6 +89,23 @@ export interface LoginDto {
 
 export interface LoginResponse {
   token: string;
+}
+
+/** Espelha ExpenseControl.Api.Dto.PersonTotalsDto */
+export interface PersonTotalsDto {
+  peopleId: number;
+  name: string;
+  totalIncome: number;
+  totalExpense: number;
+  balance: number;
+}
+
+/** Espelha ExpenseControl.Api.Dto.TotalsResponseDto */
+export interface TotalsResponseDto {
+  people: PersonTotalsDto[];
+  grandTotalIncome: number;
+  grandTotalExpense: number;
+  grandBalance: number;
 }
 
 /** Formato padrão do ProblemDetails devolvido pelo middleware de exceções do backend */

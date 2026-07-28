@@ -1,6 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { peopleApi } from '../api/services';
 import { RELATIONSHIP_LABELS, type PeopleDto, type Relationship, type UpsertPeopleDto } from '../api/types';
+import { Pagination } from '../components/Pagination';
+
+const PAGE_SIZE = 8;
 
 const EMPTY_FORM: UpsertPeopleDto = {
   name: '',
@@ -18,6 +21,20 @@ export function People() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<UpsertPeopleDto>(EMPTY_FORM);
   const [showForm, setShowForm] = useState(false);
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(people.length / PAGE_SIZE));
+
+  // Se a lista encolher (ex: após excluir), garante que a página atual
+  // ainda exista — senão o usuário fica "preso" numa página vazia.
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [totalPages, page]);
+
+  const paginatedPeople = useMemo(
+    () => people.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [people, page]
+  );
 
   async function loadPeople() {
     setLoading(true);
@@ -158,7 +175,7 @@ export function People() {
               </tr>
             </thead>
             <tbody>
-              {people.map((p) => (
+              {paginatedPeople.map((p) => (
                 <tr key={p.id}>
                   <td>{p.name} {p.lastName}</td>
                   <td>{RELATIONSHIP_LABELS[p.relationship]}</td>
@@ -179,6 +196,15 @@ export function People() {
               )}
             </tbody>
           </table>
+        )}
+        {!loading && (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={people.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </div>
